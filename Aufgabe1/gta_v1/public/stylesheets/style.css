@@ -201,6 +201,7 @@ button:hover {
 .discovery_search {
   fieldset {
     width: 100%;
+
   }
 }
 
@@ -253,6 +254,7 @@ button:hover {
   padding: 0 40px;
   align-items: center;
 }
+
 
 /* ### TODO ### Media Queries */
 

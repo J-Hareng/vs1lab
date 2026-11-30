@@ -155,8 +155,8 @@ function updateLocation() {
         }
         
         // Update the hidden input fields in the Discovery form
-        const latInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Latitude_Input"]');
-        const lonInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Longitude_Input"]');
+        const latInputDiscovery = document.getElementById("Discovery_Latitude_Input");
+        const lonInputDiscovery = document.getElementById("Discovery_Longitude_Input");
         
         if (latInputDiscovery && lonInputDiscovery) {
             latInputDiscovery.value = latitude;
@@ -170,7 +170,7 @@ function updateLocation() {
         
         // Remove placeholder image and description
         const mapViewElement = document.getElementById("mapView");
-        const mapDescriptionElement = document.querySelector("#map > span");
+        const mapDescriptionElement = document.querySelector("#map > p");
         
         if (mapViewElement) {
             mapViewElement.remove();
