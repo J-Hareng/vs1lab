@@ -139,13 +139,13 @@ class MapManager {
  * It is called once the page has been fully loaded.
  */
 function updateLocation() {
-    // Find current location
+    //Auslesen der Position mit findLocation
     LocationHelper.findLocation((helper) => {
-        // Get latitude and longitude values
+        //latitude und longitude Felder
         const latitude = helper.latitude;
         const longitude = helper.longitude;
         
-        // Update the visible input fields in the Tagging form
+        // Input beim Tagging 
         const latInputTagging = document.getElementById("Latitude_Input");
         const lonInputTagging = document.getElementById("Longitude_Input");
         
@@ -154,7 +154,7 @@ function updateLocation() {
             lonInputTagging.value = longitude;
         }
         
-        // Update the hidden input fields in the Discovery form
+        //Versteckte Eingabefelder in Discovery
         const latInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Latitude_Input"]');
         const lonInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Longitude_Input"]');
         
@@ -163,12 +163,12 @@ function updateLocation() {
             lonInputDiscovery.value = longitude;
         }
         
-        // Initialize the map and update markers
+        //initMap und updateMarkers aufrufen
         const mapManager = new MapManager();
         mapManager.initMap(latitude, longitude);
         mapManager.updateMarkers(latitude, longitude);
         
-        // Remove placeholder image and description
+        //Bild und Beschreibung mit DOM-Funktionen entfernen
         const mapViewElement = document.getElementById("mapView");
         const mapDescriptionElement = document.querySelector("#map > span");
         
