@@ -31,6 +31,14 @@ const GeoTag = require('../models/geotag');
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
 
+const GeoTagExamples = require('../models/geotag-examples');
+
+// One store instance for the whole server, filled with the example tags.
+const store = new GeoTagStore();
+GeoTagExamples.tagList.forEach(([name, latitude, longitude, hashtag]) => {
+  store.addGeoTag(new GeoTag(name, latitude, longitude, hashtag));
+});
+
 /**
  * Route '/' for HTTP 'GET' requests.
  * (http://expressjs.com/de/4x/api.html#app.get.method)
@@ -42,7 +50,7 @@ const GeoTagStore = require('../models/geotag-store');
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
 });
 
 /**
@@ -60,7 +68,15 @@ router.get('/', (req, res) => {
  * by radius around a given location.
  */
 
-// TODO: ... your code here ...
+router.post('/tagging', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  // Only store complete geotags (name and valid coordinates)
+  if (name && !isNaN(parseFloat(latitude)) && !isNaN(parseFloat(longitude))) {
+    store.addGeoTag(new GeoTag(name, latitude, longitude, hashtag));
+  }
+  const taglist = store.getNearbyGeoTags(latitude, longitude);
+  res.render('index', { taglist, latitude, longitude });
+});
 
 /**
  * Route '/discovery' for HTTP 'POST' requests.
@@ -78,6 +94,12 @@ router.get('/', (req, res) => {
  * by radius and keyword.
  */
 
-// TODO: ... your code here ...
+router.post('/discovery', (req, res) => {
+  const { latitude, longitude, searchterm } = req.body;
+  const taglist = searchterm && searchterm.trim() !== ''
+    ? store.searchNearbyGeoTags(latitude, longitude, searchterm)
+    : store.getNearbyGeoTags(latitude, longitude);
+  res.render('index', { taglist, latitude, longitude });
+});
 
 module.exports = router;
