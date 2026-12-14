@@ -1,0 +1,39 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gta_v1",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3000",
+        "-d",
+        "Aufgabe1/gta_v1/public"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "gta_v2",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3002",
+        "-d",
+        "Aufgabe2/gta_v2/public"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "gta_v3",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "Aufgabe3/gta_v3",
+        "start"
+      ],
+      "port": 3000
+    }
+  ]
+}
