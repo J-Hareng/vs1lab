@@ -254,6 +254,10 @@ button:hover {
   align-items: center;
 }
 
+#map {
+    height: 400px;
+}
+
 /* ### TODO ### Media Queries */
 
 @media (max-width: 850px) {

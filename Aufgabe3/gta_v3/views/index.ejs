@@ -41,17 +41,17 @@
           <legend>Add a new GeoTag</legend>
 
           <label for="Latitude_Input">Latitude:</label>
-          <input id="Latitude_Input" type="number" placeholder="49.01379" readonly />
+          <input id="Latitude_Input" name="latitude" type="number" step="any" value="<%= locals.latitude || '' %>" readonly />
 
           <label for="Longitude_Input">Longitude:</label>
-          <input id="Longitude_Input" type="number" placeholder="8.390071" readonly />
+          <input id="Longitude_Input" name="longitude" type="number" step="any" value="<%= locals.longitude || '' %>" readonly />
 
           <label for="Name_Input">Name:</label>
-          <input id="Name_Input" type="text" placeholder="e.g. Central Berlin" maxlength="10" pattern="[a-zA-Z].{0-10}"
+          <input id="Name_Input" name="name" type="text" placeholder="e.g. Central Berlin" maxlength="10" pattern="[a-zA-Z].{0-10}"
             required />
 
           <label for="Hashtag_Input">Hashtag:</label>
-          <input id="Hashtag_Input" type="text" placeholder="e.g. #ber" pattern="#+[a-zA-Z0-9].{0,9}" />
+          <input id="Hashtag_Input" name="hashtag" type="text" placeholder="e.g. #ber" pattern="#+[a-zA-Z0-9].{0,9}" />
 
           <button id="AddTag_Button" type="submit">Add Tag</button>
         </fieldset>
@@ -71,11 +71,11 @@
           <div class="row">
             <div class="col-4">
               <label for="Search_Input">Search term or keywords:</label>
-              <input id="Search_Input" type="text" placeholder="e.g. Berlin" />
+              <input id="Search_Input" name="searchterm" type="text" placeholder="e.g. Berlin" />
             </div>
             <div class="col-8">
-              <input type="hidden" id="Latitude_Input" type="number" placeholder="49.01379" readonly />
-              <input type="hidden" id="Longitude_Input" type="number" placeholder="8.390071" readonly />
+              <input type="hidden" id="Discovery_Latitude_Input" name="latitude" type="number" value="<%= locals.latitude || '' %>" readonly />
+              <input type="hidden" id="Discovery_Longitude_Input" name="longitude" type="number" value="<%= locals.longitude || '' %>" readonly />
             </div>
           </div>
           <button id="Search_Button" type="submit">Search</button>
@@ -93,7 +93,7 @@
           </ul>
         </div>
 
-        <div id="map" class="discovery_map col-8">
+        <div id="map" class="discovery_map col-8" data-tags="<%= JSON.stringify(taglist || []) %>">
           <img src="./images/mapview.jpg" alt="a map with locations" id="mapView" />
           <span>Result map</span>
         </div>
@@ -108,6 +108,8 @@
   <!-- Load JavaScripts
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
+    <script src="./javascripts/location-helper.js"></script>
+    <script src="./javascripts/map-manager.js"></script>
     <script src="./javascripts/geotagging.js"></script>
 </body>
 
