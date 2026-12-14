@@ -32,63 +32,153 @@ var GEOLOCATION_API = {
 // If there are problems with it, comment out the line.
 GEOLOCATION_API = navigator.geolocation;
 
-// The classes LocationHelper and MapManager are loaded from
-// location-helper.js and map-manager.js (see index.ejs).
-
 /**
- * Updates form fields and map with the given coordinates.
- * The geotags of the current search result are read from the
- * 'data-tags' attribute of the map element.
- * @param {string} latitude
- * @param {string} longitude
- */
-function updatePage(latitude, longitude) {
-    // Tagging form (visible fields)
-    document.getElementById("Latitude_Input").value = latitude;
-    document.getElementById("Longitude_Input").value = longitude;
+  * A class to help using the HTML5 Geolocation API.
+  */
+class LocationHelper {
+    // Location values for latitude and longitude are private properties to protect them from changes.
+    #latitude = '';
 
-    // Discovery form (hidden fields)
-    document.getElementById("Discovery_Latitude_Input").value = latitude;
-    document.getElementById("Discovery_Longitude_Input").value = longitude;
-
-    // Read geotags of the current result list from the data-* attribute
-    const mapElement = document.getElementById("map");
-    let tags = [];
-    try {
-        tags = JSON.parse(mapElement.dataset.tags || "[]");
-    } catch (e) {
-        console.error("Could not parse data-tags:", e);
+    /**
+     * Getter method allows read access to privat location property.
+     */
+    get latitude() {
+        return this.#latitude;
     }
 
-    // Remove placeholder image and description
-    document.getElementById("mapView")?.remove();
-    document.querySelector("#map > span")?.remove();
+    #longitude = '';
 
-    // Initialize the map and show markers for location and all tags
-    const mapManager = new MapManager();
-    mapManager.initMap(latitude, longitude);
-    mapManager.updateMarkers(latitude, longitude, tags);
+    get longitude() {
+        return this.#longitude;
+    }
+
+   /**
+    * Create LocationHelper instance if coordinates are known.
+    * @param {string} latitude 
+    * @param {string} longitude 
+    */
+   constructor(latitude, longitude) {
+       this.#latitude = (parseFloat(latitude)).toFixed(5);
+       this.#longitude = (parseFloat(longitude)).toFixed(5);
+   }
+
+    /**
+     * The 'findLocation' method requests the current location details through the geolocation API.
+     * It is a static method that should be used to obtain an instance of LocationHelper.
+     * Throws an exception if the geolocation API is not available.
+     * @param {*} callback a function that will be called with a LocationHelper instance as parameter, that has the current location details
+     */
+    static findLocation(callback) {
+        const geoLocationApi = GEOLOCATION_API;
+
+        if (!geoLocationApi) {
+            throw new Error("The GeoLocation API is unavailable.");
+        }
+
+        // Call to the HTML5 geolocation API.
+        // Takes a first callback function as argument that is called in case of success.
+        // Second callback is optional for handling errors.
+        // These callbacks are given as arrow function expressions.
+        geoLocationApi.getCurrentPosition((location) => {
+            // Create and initialize LocationHelper object.
+            let helper = new LocationHelper(location.coords.latitude, location.coords.longitude);
+            // Pass the locationHelper object to the callback.
+            callback(helper);
+        }, (error) => {
+           alert(error.message)
+        });
+    }
+}
+
+/**
+ * A class to help using the Leaflet map service.
+ */
+class MapManager {
+
+    #map
+    #markers
+
+    /**
+    * Initialize a Leaflet map
+    * @param {number} latitude The map center latitude
+    * @param {number} longitude The map center longitude
+    * @param {number} zoom The map zoom, defaults to 18
+    */
+    initMap(latitude, longitude, zoom = 18) {
+        // set up dynamic Leaflet map
+        this.#map = L.map('map').setView([latitude, longitude], zoom);
+        var mapLink = '<a href="http://openstreetmap.org">OpenStreetMap</a>';
+        L.tileLayer(
+            'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; ' + mapLink + ' Contributors'}).addTo(this.#map);
+        this.#markers = L.layerGroup().addTo(this.#map);
+    }
+
+    /**
+    * Update the Markers of a Leaflet map
+    * @param {number} latitude The map center latitude
+    * @param {number} longitude The map center longitude
+    * @param {{latitude, longitude, name}[]} tags The map tags, defaults to just the current location
+    */
+    updateMarkers(latitude, longitude, tags = []) {
+        // delete all markers
+        this.#markers.clearLayers();
+        L.marker([latitude, longitude])
+            .bindPopup("Your Location")
+            .addTo(this.#markers);
+        for (const tag of tags) {
+            L.marker([tag.latitude,tag.longitude])
+                .bindPopup(tag.name)
+                .addTo(this.#markers);  
+        }
+    }
 }
 
 /**
  * A function to retrieve the current location and update the page.
  * It is called once the page has been fully loaded.
- * The geolocation API is only called if the form fields
- * do not contain coordinates yet.
  */
 function updateLocation() {
-    const latitude = document.getElementById("Latitude_Input").value;
-    const longitude = document.getElementById("Longitude_Input").value;
-
-    if (latitude !== "" && longitude !== "") {
-        // Coordinates were already provided by the server
-        updatePage(latitude, longitude);
-    } else {
-        // First visit: ask the geolocation API
-        LocationHelper.findLocation((helper) => {
-            updatePage(helper.latitude, helper.longitude);
-        });
-    }
+    //Auslesen der Position mit findLocation
+    LocationHelper.findLocation((helper) => {
+        //latitude und longitude Felder
+        const latitude = helper.latitude;
+        const longitude = helper.longitude;
+        
+        // Input beim Tagging 
+        const latInputTagging = document.getElementById("Latitude_Input");
+        const lonInputTagging = document.getElementById("Longitude_Input");
+        
+        if (latInputTagging && lonInputTagging) {
+            latInputTagging.value = latitude;
+            lonInputTagging.value = longitude;
+        }
+        
+        //Versteckte Eingabefelder in Discovery
+        const latInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Latitude_Input"]');
+        const lonInputDiscovery = document.querySelector('#discoveryFilterForm input[type="hidden"][id="Longitude_Input"]');
+        
+        if (latInputDiscovery && lonInputDiscovery) {
+            latInputDiscovery.value = latitude;
+            lonInputDiscovery.value = longitude;
+        }
+        
+        //initMap und updateMarkers aufrufen
+        const mapManager = new MapManager();
+        mapManager.initMap(latitude, longitude);
+        mapManager.updateMarkers(latitude, longitude);
+        
+        //Bild und Beschreibung mit DOM-Funktionen entfernen
+        const mapViewElement = document.getElementById("mapView");
+        const mapDescriptionElement = document.querySelector("#map > span");
+        
+        if (mapViewElement) {
+            mapViewElement.remove();
+        }
+        if (mapDescriptionElement) {
+            mapDescriptionElement.remove();
+        }
+    });
 }
 
 // Wait for the page to fully load its DOM content, then call updateLocation
